@@ -1,0 +1,509 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{hyperref}
+\hypersetup{colorlinks=false,pdfborder={0 0 0},pdfauthor={Yitzchak Shmalo},
+pdftitle={Mixing times of random and worst-case initial states in dissipative free-fermion chains}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\erf}{\operatorname{erf}}
+\newcommand{\Ut}{\mathcal{U}}
+\newcommand{\N}{\mathcal{N}}
+
+\title{Mixing times of random and worst-case initial states\\ in dissipative free-fermion chains}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Vernier studied relaxation to the infinite-temperature state in two solvable open fermion chains, of size $L$, and concluded that every pure initial state should have a pre-cutoff between two times of order $\log L$. We prove that the upper statement holds and that the lower one does not. There is a time $t_\ast$, independent of $L$, before which every pure state is at trace distance $1-o(1)$ from equilibrium and after which a Haar random pure state is at distance $o(1)$. At times $t_\ast+wz/\sqrt L$ the smallest and the typical distance tend to $\Phi(-z)$, with $\Phi$ the Gaussian distribution function. We also find the limit of the largest distance over all initial states at the logarithmic cutoff. It is attained by paired states, because after noise every state is close to a mixture of paired states.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+Consider a chain of $L$ fermion modes that evolves by a Lindblad equation with a quadratic Hamiltonian and jump operators linear in the fermions. When the jump operators are Hermitian up to pairing, as for equal rates of gain and loss, the maximally mixed state is stationary, and one asks how long an initial state takes to come close to it in trace distance as $L$ grows. Vernier \cite{Vernier} solved two such models and described their cutoffs. In the gain and loss model, and in the weakly damped regime of the Ising model, the slowest states found there have a cutoff at $\log L/(4\gamma)$, half the time needed by the classical random walk on the hypercube \cite{DGM}. For the states that appear to mix fastest, the computation also gives a cutoff at a time of order $\log L$. Section 5.2 of \cite{Vernier} concludes that any pure initial state should display a pre-cutoff, namely that for every $\varepsilon>0$
+\begin{align}
+\bigl\|\rho\bigl((1-\varepsilon)t_{\rm mix}^{\rm fast}(L)\bigr)-\rho_\infty\bigr\|&\to1,\label{eq:V72}\\
+\bigl\|\rho\bigl((1+\varepsilon)t_{\rm mix}(L)\bigr)-\rho_\infty\bigr\|&\to0,\label{eq:V73}
+\end{align}
+where $t_{\rm mix}^{\rm fast}(L)=\log L/(4\gamma)$, the time $t_{\rm mix}(L)$ is the cutoff time of the slowest states, $\rho_\infty$ is the stationary state and $\|\cdot\|$ is one half of the trace norm. These are equations (72) and (73) of \cite{Vernier}.
+
+We show that \eqref{eq:V73} holds for every pure state, and that \eqref{eq:V72} fails. The reason is that the states used to estimate the fastest relaxation are special. A Haar random pure state is at distance $o(1)$ from equilibrium already after a time that does not depend on $L$, and that time is the best possible: no pure state relaxes earlier. The precise statement, Theorem~\ref{thm:profile}, gives the limit profile of the smallest distance. The largest distance is treated in Sections~\ref{sec:worst} and~\ref{sec:approx}. There the relevant quantity is $\sum s_i^4$, where $s_1,\ldots,s_{2L}$ are the singular values of the propagator of one Majorana operator, whereas for random states it is the entropy $\sum h((1-s_i)/2)$. Theorem~\ref{thm:sharp} gives the limit of the largest distance. In the gain and loss model it is the function that \cite[eq.~(59)]{Vernier} computes for a family of product states, so that no initial state, however entangled, does asymptotically worse.
+
+That relaxation from generic initial states concentrates, and can be faster than for the slowest states, has been shown in considerable generality by Bao \cite{Bao} and by Cheng and Bao \cite{ChengBao}. Those results do not determine the typical time or the profile in the two models treated here. Cutoff for tensor products of quantum channels was studied by Kastoryano, Reeb and Wolf \cite{KRW}. The method is short. Gaussian unitaries reduce both models to a channel that applies each of the $2L$ Majorana operators independently with some probability (Section~\ref{sec:reduction}). For random states the distance is then governed by the information content of the random error: a projection gives the lower bound for every state and a second moment gives the upper bound, as in one-shot decoupling \cite{DBWR}, and the Gaussian profile arises as in second-order quantum information theory \cite{TH}. For the largest distance we use an identity on two copies of the state, which bounds the correlations of an arbitrary state. It implies that, once the singular values are small, an operator built from correlations of degree at least three that do not factor into lower degrees is negligible, so that only the two-point correlations of a state can be seen (Theorem~\ref{thm:approx}). Mixtures of simple fermionic states have appeared in related questions: de Melo, \'Cwikli\'nski and Terhal \cite{MCT} showed that a particular four-fermion ancilla state is, after sufficiently strong noise, a convex mixture of Gaussian states, and gave criteria for a state to be such a mixture, and Krumnow, Zimbor\'as and Eisert \cite{KZE} proved a de Finetti theorem by which states with a permutation symmetry are locally close to mode separable states.
+
+Section~\ref{sec:reduction} contains the reduction, Section~\ref{sec:random} treats random states and the fastest states, Section~\ref{sec:worst} proves bounds for the largest distance at finite size, Section~\ref{sec:approx} finds its limit, and Section~\ref{sec:two} applies the results to the two models.
+
+\section{Setting and reduction}\label{sec:reduction}
+Both models are recalled here and reduced to one channel with independent errors.
+
+\subsection{Majorana operators and the two models}\label{sec:models}
+\leavevmode\phantomsection\label{n:adj}Below $X^\dagger$ is the adjoint of $X$. Let $c_1,\ldots,c_L$ be fermion annihilation operators on a space of dimension \leavevmode\phantomsection\label{n:d}$d=2^L$, and let \leavevmode\phantomsection\label{n:w}$w_{2j-1}=c_j+c_j^\dagger$, $w_{2j}=i(c_j-c_j^\dagger)$ be the Majorana operators, so that $w_kw_l+w_lw_k=2\delta_{kl}$. Let \leavevmode\phantomsection\label{n:P}$P$ be the fermion parity, which is Hermitian, squares to $I$ and anticommutes with every $w_k$. A state has \emph{definite parity} if it commutes with $P$ and is supported in one eigenspace of $P$; the two eigenspaces are the parity sectors. Physical fermionic states are mixtures of states of definite parity. It is convenient to use \leavevmode\phantomsection\label{n:a}$a_k=iPw_k$. These are Hermitian, $a_k^2=I$, they anticommute with one another and $a_ka_l=w_kw_l$. For $S=\{k_1<\cdots<k_r\}$ write \leavevmode\phantomsection\label{n:aS}$a_S=a_{k_1}\cdots a_{k_r}$. The $4^L$ operators $a_S$ are an orthogonal basis of the operators for the trace inner product. The distance to equilibrium of a state $\rho$ is
+\leavevmode\phantomsection\label{n:D}%
+\[
+D(\rho)=\tfrac12\bigl\|\rho-I/d\bigr\|_1 .
+\]
+
+The evolution is \leavevmode\phantomsection\label{n:T}$T_t=e^{t\mathcal L}$ with
+\[
+\mathcal L\rho=-i[H,\rho]+\sum_\mu\Bigl(J_\mu\rho J_\mu^\dagger-\tfrac12\{J_\mu^\dagger J_\mu,\rho\}\Bigr),
+\]
+\leavevmode\phantomsection\label{n:J}where $H$ is quadratic in the $w_k$. In the \emph{gain and loss model} the jump operators are $\sqrt\gamma\,c_j$ and $\sqrt\gamma\,c_j^\dagger$ for all $j$, and $H$ is any quadratic Hamiltonian \cite[eq.~(5)]{Vernier}. In the \emph{Ising bond model} the jump operators are $\sqrt\gamma(c_j+c_j^\dagger)=\sqrt\gamma\,w_{2j-1}$ and $H=-ig\sum_{j=1}^Lw_{2j}w_{2j+1}$ with indices taken modulo $2L$ \cite[eq.~(6), zero field]{Vernier} (Figure~\ref{fig:chain}). Throughout, $\gamma>0$ and, in the second model, \leavevmode\phantomsection\label{n:g}$g\ne0$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.25cm,y=1cm,every node/.style={font=\small}]
+\foreach \k/\lab in {0/1,1/2,2/3,3/4,4/5,5/6}{
+  \node[circle,draw,inner sep=1.5pt] (m\k) at (\k*1.3,0) {$w_{\lab}$};}
+\foreach \k in {0,2,4}{\draw[->,thick] (m\k) -- ++(0,0.9) node[above] {$\sqrt\gamma$};}
+\draw[very thick] (m1) -- (m2) node[midway,above] {$g$};
+\draw[very thick] (m3) -- (m4) node[midway,above] {$g$};
+\draw[very thick] (m5) .. controls +(0,-1.4) and +(0,-1.4) .. (m0) node[midway,below] {$g$};
+\end{tikzpicture}
+\caption{The Ising bond model for $L=3$. The Hamiltonian couples $w_{2j}$ to $w_{2j+1}$ and the jump operators act on the odd Majorana operators, so the single-particle motion splits into $L$ identical two-dimensional blocks.}
+\label{fig:chain}
+\end{figure}
+
+\subsection{The single-particle propagator}\label{sec:prop}
+\begin{lemma}\label{lem:prop}
+In both models there is a real $2L\times2L$ matrix $A$ such that
+\leavevmode\phantomsection\label{n:B}%
+\[
+T_t(a_S)=\sum_{|T|=|S|}\det\bigl(B_{TS}\bigr)\,a_T,\qquad B=e^{tA},
+\]
+where $B_{TS}$ is the block of $B$ with rows $T$ and columns $S$.
+\end{lemma}
+\begin{proof}
+All jump operators can be taken Hermitian. For the Ising bond model they are. For gain and loss, the two terms with $\sqrt\gamma c_j$ and $\sqrt\gamma c_j^\dagger$ add up to the two terms with $\sqrt{\gamma/2}\,w_{2j-1}$ and $\sqrt{\gamma/2}\,w_{2j}$, by direct expansion of $c_j=(w_{2j-1}-iw_{2j})/2$. \leavevmode\phantomsection\label{n:nu}A Hermitian jump $\sqrt\nu\,w_k$ sends $a_S$ to $\nu(w_ka_Sw_k-a_S)$, and $w_ka_kw_k=-a_k$ while $w_ka_lw_k=a_l$ for $l\ne k$. Hence it multiplies $a_S$ by $-2\nu$ if $k\in S$ and by $0$ otherwise. The Hamiltonian commutes with $P$, so $-i[H,\cdot]$ is a derivation that acts on the $a_k$ by the same real antisymmetric matrix as on the $w_k$. Both parts are therefore derivations of the exterior algebra on the span of $a_1,\ldots,a_{2L}$: in the Hamiltonian part, the terms of lower degree that arise from a repeated factor cancel by antisymmetry. So $\mathcal L$ is the derivation induced on products of degree $r$ by a matrix $A$, and $T_t$ is the $r$-th exterior power of $e^{tA}$. Here $A$ is the antisymmetric matrix of the Hamiltonian minus the diagonal matrix of the rates $2\nu$.
+\end{proof}
+
+For gain and loss every rate is $\gamma$, so $e^{tA}$ is $e^{-\gamma t}$ times an orthogonal matrix. In the Ising bond model the rates are $2\gamma$ on odd and $0$ on even indices, and $e^{tA}$ is a direct sum of $L$ equal blocks acting on the pairs $(a_{2j+1},a_{2j})$, with
+\leavevmode\phantomsection\label{n:delta}%
+\[
+A_{\rm bond}=\begin{pmatrix}-2\gamma&2g\\-2g&0\end{pmatrix},\qquad (A_{\rm bond}+\gamma I)^2=\delta^2I,\qquad \delta^2=\gamma^2-4g^2 .
+\]
+Consequently $e^{tA_{\rm bond}}=e^{-\gamma t}\bigl(\cosh(\delta t)I+\delta^{-1}\sinh(\delta t)(A_{\rm bond}+\gamma I)\bigr)$. Its determinant is $e^{-2\gamma t}$ and the sum of its squared entries is $2e^{-2\gamma t}(1+2u^2)$, where
+\leavevmode\phantomsection\label{n:u}%
+\[
+u=u(t)=\gamma\,\frac{\sinh(\delta t)}{\delta}
+\]
+\leavevmode\phantomsection\label{n:omega}(read as $\gamma t$ if $\delta=0$, and as $\gamma\sin(\omega t)/\omega$ if $\delta=i\omega$). The singular values of a block are therefore
+\leavevmode\phantomsection\label{n:spm}%
+\begin{equation}\label{eq:spm}
+s_\pm(t)=e^{-\gamma t}\Bigl(\sqrt{1+u^2}\pm|u|\Bigr),
+\end{equation}
+in agreement with \cite[eq.~(61)]{Vernier}. Both decrease strictly from $1$ to $0$: the norm of $e^{tA_{\rm bond}}x$ does not increase, and \eqref{eq:spm} is strictly decreasing.
+
+\subsection{Reduction to independent Majorana errors}\label{sec:svd}
+For $s=(s_1,\ldots,s_{2L})\in[0,1]^{2L}$ let $q_i=(1-s_i)/2$ and let \leavevmode\phantomsection\label{n:N}$\N_s$ be the composition of the maps $\rho\mapsto(1-q_i)\rho+q_iw_i\rho w_i$. It applies the unitary \leavevmode\phantomsection\label{n:Wx}$W_x=w_1^{x_1}\cdots w_{2L}^{x_{2L}}$ with probability
+\leavevmode\phantomsection\label{n:px}%
+\[
+p(x)=\prod_{i=1}^{2L}q_i^{x_i}(1-q_i)^{1-x_i},\qquad x\in\{0,1\}^{2L},
+\]
+and $\N_s(a_S)=\bigl(\prod_{i\in S}s_i\bigr)a_S$.
+
+\begin{lemma}\label{lem:svd}
+Let $B=O_1\,{\rm diag}(s)\,O_2$ be a singular value decomposition of $B=e^{tA}$. Then $T_t=\Ut_1\circ\N_s\circ\Ut_2$, where each $\Ut_m(\rho)=U_m\rho U_m^\dagger$ with a unitary $U_m$ that commutes or anticommutes with $P$.
+\end{lemma}
+\begin{proof}
+For a unit vector $n\in\mathbb R^{2L}$ the operator $w(n)=\sum n_kw_k$ is unitary, anticommutes with $P$ and satisfies $w(n)a_kw(n)=a_k-2n_k\sum_ln_la_l$. So conjugation by $w(n)$ acts on the $a_k$ as a reflection. Reflections generate the orthogonal group, hence for every orthogonal $O$ there is such a unitary $U_O$ with $U_Oa_kU_O^\dagger=\sum_lO_{lk}a_l$. The images of the $a_k$ again anticommute and square to $I$, so $U_Oa_SU_O^\dagger=\sum_{|R|=|S|}\det(O_{RS})a_R$. Now take $U_1=U_{O_1}$, $U_2=U_{O_2}$ and use the Cauchy--Binet formula.
+\end{proof}
+
+Since the trace distance to $I/d$ is unitarily invariant, $D(T_t\rho)=D(\N_s(\Ut_2\rho))$. The map $\Ut_2$ permutes the pure states, preserves the Haar measure and maps states of definite parity to states of definite parity. In Sections~\ref{sec:random} to~\ref{sec:approx} we therefore take $T=\Ut_1\circ\N_s\circ\Ut_2$ for an arbitrary $s\in[0,1]^{2L}$.
+
+\section{Random states and the fastest states}\label{sec:random}
+\subsection{Bounds at finite size}\label{sec:finite}
+Let $X$ have law $p$ and let \leavevmode\phantomsection\label{n:I}$\iota=-\log p(X)$ be its information content; logarithms are natural.
+
+\begin{theorem}\label{thm:finite}
+Let $b>0$.
+\begin{enumerate}
+\item For every pure state $\psi$, $D(T\psi)\ge\PP(\iota\le\log d-b)-e^{-b}$.
+\item If $\psi$ is Haar random, or drawn from any projective $2$-design, then $\EE D(T\psi)\le\PP(\iota<\log d+b)+\tfrac12e^{-b/2}$.
+\item If $\psi$ is Haar random in a parity sector, then $\EE D(T\psi)\le\PP(\iota<\log d+b)+\tfrac1{\sqrt2}e^{-b/2}+\tfrac12\prod_is_i$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+By the remark after Lemma~\ref{lem:svd} we may take $T=\N_s$.
+
+(1) At most $de^{-b}$ points $x$ have $p(x)\ge e^b/d$. Let $\Pi$ be the projection onto the span of the vectors $W_x\psi$ for these $x$. Then $\tr\Pi\le de^{-b}$ and $\tr\Pi\,\N_s(\psi\psi^\dagger)$ is at least the total probability of these points, which is $\PP(\iota\le\log d-b)$. Use $D(\rho)\ge\tr\Pi(\rho-I/d)$.
+
+(2) Call $x$ light if $p(x)\le e^{-b}/d$, let $l$ be \leavevmode\phantomsection\label{n:light}the total probability of the light points, so that $1-l=\PP(\iota<\log d+b)$, and let $Y=\sum_{x\ {\rm light}}p(x)W_x\psi\psi^\dagger W_x^\dagger$ and $Z=\N_s(\psi\psi^\dagger)-Y$. Since $Z\ge0$ has trace $1-l$, we have $\tfrac12\|Z-(1-l)I/d\|_1\le1-l$. For $x\ne y$ the operator $W_x^\dagger W_y$ is unitary and traceless, so $\EE|\langle\psi,W_x^\dagger W_y\psi\rangle|^2=1/(d+1)$. Hence, with sums over light points,
+\[
+\EE\bigl\|Y-l\,I/d\bigr\|_2^2=\frac{d}{d+1}\sum p(x)^2-\frac{l^2}{d(d+1)}\le\frac{e^{-b}}d .
+\]
+By the Cauchy--Schwarz inequality $\EE\|Y-lI/d\|_1\le\sqrt d\,\bigl(\EE\|Y-lI/d\|_2^2\bigr)^{1/2}\le e^{-b/2}$.
+
+(3) Let $\psi$ lie in the sector $\mathcal H_0$, of dimension $d/2$. The product $w_1\cdots w_{2L}$ is a multiple of $P$, so for the complement $\bar x=(1-x_1,\ldots,1-x_{2L})$ the vector $W_{\bar x}\psi$ is a multiple of $W_x\psi$. \leavevmode\phantomsection\label{n:cls}We merge the two points into a class $c$ with representative $W_c$. Define $Y$ as above and let $P_c$ be the sum of $p(x)$ over the light points of $c$, so that $Y=\sum_cP_cW_c\psi\psi^\dagger W_c^\dagger$ and $P_c\le2e^{-b}/d$. Each $W_c$ sends $\mathcal H_0$ to one of the two sectors, and $Y$ is block diagonal. For two different classes with the same target sector, $W_c^\dagger W_{c'}$ preserves $\mathcal H_0$ and has zero trace there, hence $\EE|\langle\psi,W_c^\dagger W_{c'}\psi\rangle|^2=1/(d/2+1)$. The same computation as in (2), sector by sector, gives $\EE\|Y-\EE Y\|_2^2\le\sum_cP_c^2\le2e^{-b}/d$, so $\tfrac12\EE\|Y-\EE Y\|_1\le e^{-b/2}/\sqrt2$. The positive operator $Z$ has trace $1-l$, so $\tfrac12\|Z-\EE Z\|_1\le1-l$. Finally $\EE\,\psi\psi^\dagger=(I\pm P)/d$, and $P$ is a multiple of $a_{\{1,\ldots,2L\}}$, so that $\EE\,\N_s(\psi\psi^\dagger)=(I\pm(\prod_is_i)P)/d$, at distance $\tfrac12\prod_is_i$ from $I/d$.
+\end{proof}
+
+\subsection{The typical time and its window}\label{sec:profile}
+For $q\in(0,1)$ put $h(q)=-q\log q-(1-q)\log(1-q)$ and $v(q)=q(1-q)\log^2\frac{1-q}q$, the mean and variance of the information content of a Bernoulli variable. In either model the $2L$ singular values are $L$ copies of a pair, $(s_+,s_-)$, where $s_+=s_-=e^{-\gamma t}$ for gain and loss. \leavevmode\phantomsection\label{n:qpm}With $q_\pm(t)=(1-s_\pm(t))/2$ let
+\leavevmode\phantomsection\label{n:H}%
+\[
+\mathsf H(t)=h(q_+)+h(q_-),\qquad \mathsf V(t)=v(q_+)+v(q_-).
+\]
+Here $\mathsf H$ increases strictly from $0$ to $2\log2$. Let \leavevmode\phantomsection\label{n:tstar}$t_\ast$ be the time with $\mathsf H(t_\ast)=\log2$, and let $w=\sqrt{\mathsf V(t_\ast)}/\mathsf H'(t_\ast)$. Both $\mathsf V(t_\ast)$ and $\mathsf H'(t_\ast)$ are positive. When $\delta$ is imaginary the functions $s_\pm$ have corners where $u=0$; one then uses the smooth branches $e^{-\gamma t}(\sqrt{1+u^2}\pm u)$, which give the same $\mathsf H$ and $\mathsf V$.
+
+Let \leavevmode\phantomsection\label{n:mL}$m_L(t)=\min D(T_t\psi)$ over all pure states $\psi$ of the chain of length $L$.
+
+\begin{theorem}\label{thm:profile}
+In both models and for every real $z$,
+\[
+m_L\Bigl(t_\ast+\frac{wz}{\sqrt L}\Bigr)\to\Phi(-z),
+\]
+and if $\psi_L$ is Haar random, in the whole space or in a parity sector, then $D(T_{t_\ast+wz/\sqrt L}\psi_L)\to\Phi(-z)$ in mean and in probability.
+\end{theorem}
+\begin{proof}
+\leavevmode\phantomsection\label{n:tL}Put $t_L=t_\ast+wz/\sqrt L$. The variable $\iota$ is a sum of $2L$ independent bounded variables, with mean $L\mathsf H(t_L)=\log d+z\sqrt{L\mathsf V(t_\ast)}+o(\sqrt L)$ and variance $L\mathsf V(t_L)$. By the central limit theorem $(\iota-\log d)/\sqrt{L\mathsf V(t_\ast)}$ tends in law to a Gaussian variable of mean $z$ and variance $1$. Take $b=\log L=o(\sqrt L)$ in Theorem~\ref{thm:finite}. Both probabilities there tend to $\Phi(-z)$, the error terms vanish, and $\prod_is_i=e^{-2\gamma Lt_L}\to0$. So $\liminf m_L(t_L)\ge\Phi(-z)$ and $\limsup\EE D(T_{t_L}\psi_L)\le\Phi(-z)$. Since $D(T_{t_L}\psi_L)\ge m_L(t_L)$, all claims follow.
+\end{proof}
+
+\begin{corollary}\label{cor:V72}
+In both models:
+\begin{enumerate}
+\item for fixed $t<t_\ast$, every pure state satisfies $D(T_t\psi)\ge 1-o(1)$, uniformly in $\psi$;
+\item for fixed $t>t_\ast$, a random pure state satisfies $D(T_t\psi_L)\to0$ in probability.
+\end{enumerate}
+In particular \eqref{eq:V72} is false for every $\varepsilon\in(0,1)$. For $0<\eta<1$ the earliest time at which some pure state is within distance $\eta$ of equilibrium is $t_\ast-w\,\Phi^{-1}(\eta)/\sqrt L+o(L^{-1/2})$.
+\end{corollary}
+\begin{proof}
+The distance $D(T_t\rho)$ does not increase in $t$, because the channels are unital. Combine this with Theorem~\ref{thm:profile}, letting $z\to\mp\infty$. For the last claim $m_L$ is nonincreasing and its limit profile $\Phi(-z)$ is continuous and strictly decreasing.
+\end{proof}
+
+The projective $2$-design property in Theorem~\ref{thm:finite}(2) is enjoyed, for instance, by the uniform distribution on stabilizer states of $L$ qubits. So a random stabilizer state, which can be prepared by a circuit of size polynomial in $L$, also relaxes at $t_\ast$ in the sense of Theorem~\ref{thm:profile}.
+
+Numerically, $\gamma t_\ast\approx0.2485$ and $w\gamma\approx0.567$ for gain and loss. For the Ising bond model $\gamma t_\ast$ is about $0.420$, $0.538$ and $0.680$ for $g=\gamma$, $\gamma/2$ and $\gamma/4$ (Figure~\ref{fig:bond}).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.93\textwidth]{fig_bond.pdf}
+\caption{The Ising bond model for three couplings. Left: the singular values $s_+$ (solid) and $s_-$ (dashed) of a block, equation \eqref{eq:spm}. Right: $\mathsf H(t)/\log2$; it equals $1$ at $t_\ast$.}
+\label{fig:bond}
+\end{figure}
+
+Figure~\ref{fig:states} shows the two kinds of state for small $L$.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.74\textwidth]{fig_states.pdf}
+\caption{Gain and loss with $H$ arbitrary: exact distance to equilibrium of one random pure state (solid) and of a paired state (dashed, defined in Section~\ref{sec:paired}) for $L=6,8,10$. The dotted line marks $t_\ast$.}
+\label{fig:states}
+\end{figure}
+
+Figure~\ref{fig:bounds} shows how the finite-size bounds close on the profile.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.74\textwidth]{fig_bounds.pdf}
+\caption{Gain and loss: the upper (solid) and lower (dashed) bounds of Theorem~\ref{thm:finite}(1),(2), optimised over $b$, on the scale $t=t_\ast+wz/\sqrt L$, and the limit $\Phi(-z)$.}
+\label{fig:bounds}
+\end{figure}
+
+\section{The largest distance}\label{sec:worst}
+Let \leavevmode\phantomsection\label{n:ML}$M_L$ be the maximum of $D(T\rho)$ over all states $\rho$; it is attained on pure states. Put
+\leavevmode\phantomsection\label{n:W}%
+\[
+W=\sum_{i=1}^{2L}s_i^4,\qquad R=\prod_{i=1}^{2L}(1+s_i^4)\le e^W .
+\]
+
+\subsection{Upper bounds}\label{sec:upper}
+\begin{theorem}\label{thm:upper}
+For every state $\rho$,
+\[
+4\,D(T\rho)^2\le\sqrt R-1+\sqrt{R-1}.
+\]
+If $\rho$ has definite parity, or is a mixture of such states, then $4\,D(T\rho)^2\le\sqrt R-1$, and for a state of definite parity also $d\,\tr(T\rho)^2\le\sqrt R$.
+\end{theorem}
+\begin{proof}
+It suffices to treat $T=\N_s$. \leavevmode\phantomsection\label{n:CS}Let $C_S=i^{r(r-1)/2}a_S$ with $r=|S|$; it is Hermitian with square $I$. Let $r_S=\tr\rho C_S$, so that $\rho=d^{-1}\sum_Sr_SC_S$ and, with $\sigma=\N_s\rho$,
+\[
+d\tr\sigma^2=\sum_Sr_S^2\prod_{i\in S}s_i^2=E+O,
+\]
+where $E$ collects the sets of even size, including the empty set, and $O$ those of odd size. The operators $a_k\otimes a_k$, $1\le k\le2L$, commute and square to $I$. Expanding the product and using $a_S\otimes a_S=(-1)^{r(r-1)/2}C_S\otimes C_S$ one finds
+\[
+\tr\Bigl[(\rho\otimes\rho)\prod_{k=1}^{2L}\bigl(I+is_k^2\,a_k\otimes a_k\bigr)\Bigr]=E+iO .
+\]
+Each factor is $\sqrt{1+s_k^4}$ times a unitary, so $E^2+O^2\le R$. Since $E\ge1$, this gives $E\le\sqrt R$ and $O\le\sqrt{R-1}$. By the Cauchy--Schwarz inequality, $4D(\sigma)^2\le d\tr\sigma^2-1=E+O-1$, which is the first claim. A state of definite parity commutes with $P$, and $a_S$ anticommutes with $P$ when $|S|$ is odd, so $r_S=0$ for odd $|S|$ and $O=0$. Mixtures follow by convexity of $D$.
+\end{proof}
+
+\subsection{The paired state}\label{sec:paired}
+Order the singular values, $s_1\ge\cdots\ge s_{2L}$, after conjugating by $\Ut_1,\Ut_2$ and relabelling, and set \leavevmode\phantomsection\label{n:bk}$b_k=s_{2k-1}s_{2k}$. The \emph{paired state} is
+\leavevmode\phantomsection\label{n:rhop}%
+\[
+\rho_{\rm p}=\prod_{k=1}^L\frac{I+i\,a_{2k-1}a_{2k}}2,
+\]
+a pure state of definite parity (for $T$ one takes $\Ut_2^{-1}\rho_{\rm p}$).
+
+\begin{theorem}\label{thm:lower}
+The eigenvalues of $\N_s\rho_{\rm p}$ are the probabilities of $L$ independent signs with biases $b_k$. Consequently
+\[
+D(\N_s\rho_{\rm p})\ge1-\exp\Bigl(-\frac18\sum_kb_k^2\Bigr),\qquad d\tr(\N_s\rho_{\rm p})^2=\prod_k(1+b_k^2),
+\]
+and $\sum_kb_k^2\ge(W-s_1^4)/2$. Moreover the state $(I+a_1)/d$ has $D=s_1/2$.
+\end{theorem}
+\begin{proof}
+$\N_s\rho_{\rm p}=\prod_k(I+ib_ka_{2k-1}a_{2k})/2$, a product of commuting operators, which gives the spectrum and the second moment. The distance of two probability vectors in total variation is at least $1$ minus their affinity $\sum_j\sqrt{p_jp_j'}$, and here the affinity with the uniform vector is
+\[
+\prod_k\sqrt{\frac{1+\sqrt{1-b_k^2}}2}\le\prod_ke^{-b_k^2/8}.
+\]
+Since the $s_i$ decrease, $b_k^2\ge s_{2k}^4\ge(s_{2k}^4+s_{2k+1}^4)/2$, with $s_{2L+1}=0$; summing over $k$ gives the lower bound. The last claim is immediate from $\N_s(a_1)=s_1a_1$.
+\end{proof}
+
+\subsection{A criterion for mixing}\label{sec:conseq}
+\begin{theorem}\label{thm:crit}
+Consider a sequence of channels $T=\Ut_1\circ\N_s\circ\Ut_2$ indexed by $L$. Then $M_L\to0$ if and only if $W\to0$, and $M_L\to1$ if and only if $W\to\infty$.
+\end{theorem}
+\begin{proof}
+If $W\to0$ then $R\to1$ and Theorem~\ref{thm:upper} gives $M_L\to0$. If $M_L\to0$ then $s_1\to0$ by the last claim of Theorem~\ref{thm:lower}, and then its first bound forces $W\to0$. If $W\to\infty$ then $M_L\to1$ by the same bound. Conversely suppose $W\le C$, so $R\le e^C$. \leavevmode\phantomsection\label{n:sigma}Let $\sigma=T\rho$ with $\rho$ pure and let $Y$ be $d$ times a uniformly chosen eigenvalue of $\sigma$. Then $\EE Y=1$, $\EE Y^2=d\tr\sigma^2\le C'$ by the proof of Theorem~\ref{thm:upper}, and $D(\sigma)=1-\EE\min(Y,1)$. Now $\min(Y,1)\ge Y/(1+Y)$, and by the Cauchy--Schwarz inequality $\EE\frac{Y}{1+Y}\ge(\EE Y)^2/\EE\,Y(1+Y)\ge1/(1+C')$. Hence $D(\sigma)\le1-1/(1+C')$.
+\end{proof}
+
+\section{The limit of the largest distance}\label{sec:approx}
+A \emph{paired state} in general position is a state $\prod_{k=1}^L(I+i\epsilon_ka'_{2k-1}a'_{2k})/2$ with signs $\epsilon_k=\pm1$ and $a'_k=\sum_lO_{lk}a_l$ for an orthogonal matrix $O$. These are the pure fermionic Gaussian states of definite parity. Let \leavevmode\phantomsection\label{n:G}$\mathcal G$ be the set of them and \leavevmode\phantomsection\label{n:m}$m=\max_is_i$.
+
+\begin{theorem}\label{thm:approx}
+Fix $C>0$. Then
+\[
+\sup_\rho\ \min_{\sigma\in{\rm conv}\,\mathcal G}\ \sqrt d\,\bigl\|\N_s(\rho-\sigma)\bigr\|_2\longrightarrow0
+\]
+as $m\to0$, uniformly over all $L$ and all $s$ with $W\le C$. In particular the trace norm of $\N_s(\rho-\sigma)$ tends to $0$.
+\end{theorem}
+
+For a set $S$ let $C_S=i^{r(r-1)/2}a_S$, $r=|S|$. \leavevmode\phantomsection\label{n:forms}We regard real functions $f=(f_S)_{|S|=k}$ as forms of degree $k$ in the exterior algebra of $\mathbb R^{2L}$, with norm $\|f\|^2=\sum f_S^2$, and set
+\leavevmode\phantomsection\label{n:Af}%
+\[
+A(f)=\sum_{|S|=k}f_S\Bigl(\prod_{i\in S}s_i\Bigr)C_S .
+\]
+Constants below depend only on the degrees and on $C$, and $W\le C$.
+
+\begin{lemma}\label{lem:norm}
+For every $\kappa>0$ one has $\|A(f)\|\le2^{1/4}e^{\kappa^2W/4}\kappa^{-k/2}\|f\|$ in operator norm. If $g$ has degree $l$ then $\bigl\|A(f)A(g)-i^{-kl}A(f\wedge g)\bigr\|\le c\,m^2\|f\|\,\|g\|$.
+\end{lemma}
+\begin{proof}
+For a pure state $\rho$ with $r_S=\tr\rho C_S$, the identity in the proof of Theorem~\ref{thm:upper} holds for any nonnegative weights. With the weights $\sqrt\kappa\,s_i$ it gives $\sum_Sr_S^2\kappa^{|S|}\prod_{S}s_i^2\le\sqrt2\,e^{\kappa^2W/2}$. Now $|\tr\rho A(f)|\le\|f\|\bigl(\sum_{|S|=k}r_S^2\prod_Ss_i^2\bigr)^{1/2}$, which is the first bound. For the second, $C_SC_T=\pm i^{-kl}C_{S\cup T}$ for disjoint $S,T$, with the sign of $e_S\wedge e_T$, and these terms make up $i^{-kl}A(f\wedge g)$. Consider the terms with $S=U\cup F$, $T=U\cup G$, $|U|=j\ge1$ and $F,G$ disjoint from $U$ and each other. Up to a common factor of modulus one they add up to $A(h)$, where $h_H$, for $|H|=k+l-2j$, is a sum over the splittings $H=F\cup G$ of $\pm\sum_Uf_{U\cup F}g_{U\cup G}\prod_Us_i^2$. By the Cauchy--Schwarz inequality the inner sum is at most $m^{2j}\bigl(\sum_Uf_{U\cup F}^2\bigr)^{1/2}\bigl(\sum_Ug_{U\cup G}^2\bigr)^{1/2}$. There are boundedly many splittings, so $\|h\|\le c\,m^{2j}\|f\|\,\|g\|$; apply the first bound with $\kappa=1$.
+\end{proof}
+
+Write $F$ for the antisymmetric tensor of a form $f$, normalised so that $\|F\|=\|f\|$. Say that $f$ is \emph{$\eta$-prime} if for every $0<h<k$ the matrix obtained from $F$ by grouping the first $h$ indices against the other $k-h$ has operator norm at most $\eta$.
+
+\begin{lemma}\label{lem:prime}
+Let $k\ge4$ be even. Then $\|A(f)\|\to0$ as $\eta,m\to0$, uniformly over $\eta$-prime forms of degree $k$ with $\|f\|\le1$.
+\end{lemma}
+\begin{proof}
+Fix $r$. With ${\rm Alt}$ the orthogonal projection on antisymmetric tensors,
+\[
+\bigl\|f^{\wedge r}\bigr\|^2=\frac{(rk)!}{(k!)^r}\bigl\|{\rm Alt}\,F^{\otimes r}\bigr\|^2=\frac1{(k!)^r}\sum_{\pi\in S_{rk}}{\rm sgn}(\pi)\,\bigl\langle F^{\otimes r},\pi F^{\otimes r}\bigr\rangle .
+\]
+The $r!\,(k!)^r$ permutations $\pi$ that carry blocks of $k$ indices to blocks contribute $r!\,\|f\|^{2r}$ in total, because $F$ is antisymmetric and $k$ is even. Every other $\pi$ describes a contraction of $r$ copies of $F$ with $r$ further copies in which some copy shares $h$ indices, $0<h<k$, with some copy on the other side. Contract these two first; the result has norm at most $\eta\|F\|$, by the hypothesis. Then merge the remaining tensors one at a time over all their common indices, each merge multiplying norms at most. Hence $\|f^{\wedge r}\|^2\le r!+c_{r,k}\eta$. By Lemma~\ref{lem:norm}, applied repeatedly, $A(f)^r$ differs from $\pm A(f^{\wedge r})$ by at most $c\,m^2$, and its first bound with $\kappa=\sqrt r$ gives
+\[
+\|A(f)\|^r=\|A(f)^r\|\le2^{1/4}e^{rC/4}r^{-kr/4}\bigl(r!+c_{r,k}\eta\bigr)^{1/2}+c\,m^2 .
+\]
+So $\limsup\|A(f)\|\le2^{1/(4r)}e^{C/4}r^{-k/4}(r!)^{1/(2r)}$, which tends to $0$ as $r\to\infty$ since $(r!)^{1/r}\le r$ and $k\ge4$.
+\end{proof}
+
+\begin{lemma}\label{lem:quad}
+For every $k$ and $\theta>0$ there are $J,n$ such that for all small $m$ and every form $f$ of degree $k$ with $\|f\|\le1$ there exist forms $g_1,\ldots,g_J$ of degree $2$ and norm at most $1$, and a polynomial $Q$ of degree at most $n$ with coefficients bounded by $n$, such that $\|A(f)-Q(A(g_1),\ldots,A(g_J))\|\le\theta$.
+\end{lemma}
+\begin{proof}
+Use induction on $k$; the cases $k=0$ and $k=2$ are clear. If $k$ is odd then $f\wedge f=0$, so Lemma~\ref{lem:norm} gives $\|A(f)\|^2=\|A(f)^2\|\le c\,m^2$ and $Q=0$ will do. Let $k\ge4$ be even and $\eta>0$. If $f$ is not $\eta$-prime, one of the matrices has a singular value above $\eta$. Its singular vectors are antisymmetric, so they give unit forms $u,v$ of degrees $h$ and $k-h$ such that $\langle f,u\wedge v\rangle$ exceeds both $\eta$ and $\eta\,\|u\wedge v\|$. Subtract from $f$ its projection on $u\wedge v$; this lowers $\|f\|^2$ by more than $\eta^2$. Note that $\|u\wedge v\|>\eta$, since $\|f\|\le1$. After fewer than $\eta^{-2}$ such steps $f$ is a combination, with coefficients of modulus at most $\eta^{-1}$, of such wedges $u\wedge v$, plus an $\eta$-prime remainder $g$ with $\|g\|\le1$. Choose $\eta$ so small that $\|A(g)\|$ is negligible by Lemma~\ref{lem:prime}. By Lemma~\ref{lem:norm}, $A(u\wedge v)$ is close to $A(u)A(v)$ times a constant of modulus one, and we apply the induction to $u$ and $v$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:approx}]
+Suppose the conclusion fails: along a sequence with $m\to0$ and $W\le C$ there are states $\rho$ for which the minimum is at least $\tau>0$. \leavevmode\phantomsection\label{n:sep}Put $Y=d\,\N_s\rho$ and use the norm $\|X\|_{\rm n}^2=\tr(X^\dagger X)/d$. The set of $d\,\N_s\sigma$, $\sigma\in{\rm conv}\,\mathcal G$, is compact and convex, so there is a Hermitian $X$ with $\|X\|_{\rm n}=1$ such that $\tr(X\N_s\rho)-\tr(X\N_s\sigma)\ge\tau$ for all $\sigma\in\mathcal G$. Expand $X=\sum_Sx_SC_S$, so that $\sum x_S^2=1$ and $\tr(X\N_s\rho)=\tr(\rho\,\N_sX)$. By the first bound in the proof of Lemma~\ref{lem:norm} with $\kappa=2$, the terms of degree above $N$ contribute to this at most $2^{1/4}e^{C}2^{-(N+1)/2}$, for every state. We may therefore replace $\N_sX$ by $\sum_{k\le N}A(x_k)$ and, by Lemma~\ref{lem:quad}, by the Hermitian part $Q$ of a polynomial in $A_j=A(g_j)$, $j\le J$, with a total error below $\tau/4$. Hence $\lambda_{\max}(Q)\ge\max_{\sigma\in\mathcal G}\tr(\sigma Q)+\tau/2$.
+
+Pass to a subsequence along which the polynomials converge. By Lemma~\ref{lem:norm}, $\|A_j\|$ is bounded and $\|[A_j,A_l]\|\to0$. So the classes of the $A_j$ in the C*-algebra of bounded sequences of matrices modulo sequences tending to $0$ in norm are commuting Hermitian elements. Therefore $\limsup\lambda_{\max}(Q)$ is the maximum of the limit polynomial over their joint spectrum: there are a point $y$ and, along a further subsequence, unit vectors $\psi$ with $\|(A_j-y_j)\psi\|\to0$ and $\langle\psi,Q\psi\rangle$ tending to that limit. \leavevmode\phantomsection\label{n:GG}Let $\Gamma_{kl}=\langle\psi,ia_ka_l\psi\rangle$ for $k\ne l$. This real antisymmetric matrix has singular values at most $1$, and by rotating it to $2\times2$ blocks with entries $\gamma_k$ one gets $\sigma=\prod_k(I+i\gamma_ka'_{2k-1}a'_{2k})/2\in{\rm conv}\,\mathcal G$ with the same two-point function. Hence $\tr(\sigma A_j)=\langle\psi,A_j\psi\rangle\to y_j$. Moreover the variance of $A_j$ in $\sigma$ tends to $0$. Indeed, in the rotated basis the coefficients of $A_j$ have square sum at most $m^4$; the terms inside a block are functions of independent signs, and each pair of different blocks carries at most four terms, which flip the signs of those two blocks. So the variance is at most $4m^4$. It follows, one factor at a time, that $\tr(\sigma\,A_{j_1}\cdots A_{j_n})\to y_{j_1}\cdots y_{j_n}$, and $\tr(\sigma Q)$ has the same limit as $\langle\psi,Q\psi\rangle$. This contradicts the inequality above.
+\end{proof}
+
+\begin{theorem}\label{thm:sharp}
+Consider channels $T=\Ut_1\circ\N_s\circ\Ut_2$ with $m\to0$ and $W\to2\lambda^2\in[0,\infty)$. Then
+\[
+M_L\to\erf\bigl(\lambda/\sqrt8\bigr),
+\]
+and the paired state $\rho_{\rm p}$ of Section~\ref{sec:paired} attains the limit.
+\end{theorem}
+\begin{proof}
+It suffices to take $T=\N_s$. First, $b_k^2\le(s_{2k-1}^4+s_{2k}^4)/2$, so $\sum b_k^2\le W/2$; with Theorem~\ref{thm:lower} this gives $\sum_kb_k^2\to\lambda^2$, while $\max_kb_k\le m^2$. \leavevmode\phantomsection\label{n:eps}Let $\epsilon_1,\ldots,\epsilon_L$ be independent uniform signs. The logarithm of the likelihood ratio, $\sum_k\log(1+\epsilon_kb_k)$, tends in law to a Gaussian variable $G$ with mean $-\lambda^2/2$ and variance $\lambda^2$. The total variation distance is $\EE\bigl(1-\prod(1+\epsilon_kb_k)\bigr)_+\to\EE(1-e^G)_+=2\Phi(\lambda/2)-1=\erf(\lambda/\sqrt8)$. This is the lower bound.
+
+For the upper bound let $\rho$ be any state and choose $\sigma$ as in Theorem~\ref{thm:approx}. Then $D(\N_s\rho)\le\max_{\sigma'\in\mathcal G}D(\N_s\sigma')+o(1)$, since $D$ is convex. A state $\sigma'\in\mathcal G$ has a two-point matrix $\Gamma$ that is orthogonal, and by Wick's theorem $\N_s\sigma'$ is the Gaussian state with matrix $\Sigma\Gamma\Sigma$, \leavevmode\phantomsection\label{n:Sig}where $\Sigma={\rm diag}(s)$. So it is again a product of independent signs in rotated coordinates, with biases $\beta_k$ equal to the block entries of $\Sigma\Gamma\Sigma$. Here $|\beta_k|\le m^2$ and
+\[
+2\sum_k\beta_k^2=\sum_{i,l}s_i^2s_l^2\Gamma_{il}^2\le\sum_{i,l}\frac{s_i^4+s_l^4}2\Gamma_{il}^2=W .
+\]
+By the computation above its distance to $I/d$ is at most $\erf(\lambda/\sqrt8)+o(1)$.
+\end{proof}
+
+\section{The two models}\label{sec:two}
+We now insert the singular values of the two models into the results of Sections~\ref{sec:random} to~\ref{sec:approx}.
+
+\subsection{Gain and loss}\label{sec:gl}
+Here $W=2Le^{-4\gamma t}$. By Theorem~\ref{thm:crit} there is a cutoff at $\log L/(4\gamma)$ with a window of order one, and by Theorem~\ref{thm:sharp}, for every real $x$,
+\[
+M_L\Bigl(\frac{\log L}{4\gamma}+\frac x\gamma\Bigr)\to\erf\Bigl(\frac{e^{-2x}}{\sqrt8}\Bigr).
+\]
+The right side is the profile \cite[eq.~(59)]{Vernier} computed for a particular family of states. It is therefore the profile of the worst initial state, among all states.
+
+Figure~\ref{fig:paired} compares the exact distance of a paired state with this limit.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.74\textwidth]{fig_paired.pdf}
+\caption{Gain and loss: the exact distance of the paired state at $t=\log L/(4\gamma)+x/\gamma$ and its limit. The largest gap over $-0.6\le x\le1$ is $0.012$ for $L=64$, $0.00075$ for $L=1024$ and $0.000012$ for $L=65536$.}
+\label{fig:paired}
+\end{figure}
+
+\subsection{Ising bonds}\label{sec:ising}
+Here $W=L(s_+^4+s_-^4)$ and, by \eqref{eq:spm},
+\[
+s_+^4+s_-^4=2e^{-4\gamma t}\bigl(1+8u^2+8u^4\bigr).
+\]
+Theorems~\ref{thm:crit} and~\ref{thm:sharp} give the cutoff in the three regimes, each with a window of order one.
+\begin{itemize}
+\item Weak damping, $\gamma<2|g|$: $u$ is bounded and the cutoff is at $\log L/(4\gamma)$.
+\item Critical damping, $\gamma=2|g|$: $u=\gamma t$ and the cutoff is at $(\log L+4\log\log L)/(4\gamma)$. At $t$ equal to this time plus $x/\gamma$ one has $W\to e^{-4x}/16$.
+\item Strong damping, $\gamma>2|g|$: the cutoff is at $\log L/(4(\gamma-\delta))$. At $t$ equal to this time plus $x/(\gamma-\delta)$ one has $W\to(\gamma/\delta)^4e^{-4x}$.
+\end{itemize}
+In all three, $m\to0$ at the cutoff time, so Theorem~\ref{thm:sharp} applies with $\lambda^2=\lim W/2$. Thus $\lambda^2=e^{-4x}/32$ at critical damping and $\lambda^2=(\gamma/\delta)^4e^{-4x}/2$ at strong damping. In the weakly damped regime, with $t=\log L/(4\gamma)+x/\gamma$, one has $W/2=e^{-4x}\bigl(1+8u(t)^2+8u(t)^4\bigr)$, which oscillates with $t$, and
+\begin{equation}\label{eq:prof}
+M_L(t)-\erf\Bigl(\frac{e^{-2x}}{\sqrt8}\sqrt{1+8u(t)^2+8u(t)^4}\Bigr)\to0,\qquad u(t)=\frac{\gamma\sin(t\sqrt{4g^2-\gamma^2})}{\sqrt{4g^2-\gamma^2}} .
+\end{equation}
+This has the form of the profile \cite[eq.~(66)]{Vernier}. In (66) as printed, the expression in place of $u$ is $\gamma\sin(2t\sqrt{4g^2-\gamma^2})/(2\sqrt{4g^2-\gamma^2})$, which does not agree with \eqref{eq:spm} or with (61) there, and \eqref{eq:prof} is the form to use. For example, at $g=\gamma=1$, $L=53252$ and $t\sqrt3=3\pi/2$ the exact distance of the paired state is $0.7141$; formula \eqref{eq:prof} gives $0.7141$ and the printed expression gives $0.383$.
+
+\subsection{All initial states together}\label{sec:all}
+Corollary~\ref{cor:V72} and Theorem~\ref{thm:crit} describe the whole range of relaxation times of pure states: it begins at the constant time $t_\ast$, reached by random states, and ends at the cutoff time of order $\log L$. The ratio of the two is unbounded, so for pure initial states taken all together there is no pre-cutoff of the form \eqref{eq:V72}--\eqref{eq:V73}. The pre-cutoff window can be replaced by
+\[
+\bigl[t_\ast,\ t_{\rm mix}(L)\bigr]:
+\]
+every pure state is far from equilibrium before the first time and close to it well after the second, and both ends are attained.
+
+\section{Checks by exact computation}\label{sec:checks}
+None of the statements above rests on computation. The following exact finite-size computations, in floating-point arithmetic, were used as checks. For $L=2,3$ the exponential of the full Lindbladian was compared with the formula of Lemma~\ref{lem:prop} for both models; the largest difference of an entry was below $3\times10^{-14}$. The lower bound of Theorem~\ref{thm:finite}(1) was compared with the exact distance for random states with $L=6,8,10$, and the mean over $40$ states with the two bounds for $L=8$. The inequalities of Theorem~\ref{thm:upper} were tested for $L\le5$, including a numerical maximisation of $d\tr(\N_s\rho)^2$ over states of definite parity; it did not exceed the value $\prod_k(1+b_k^2)$ of the paired state.
+
+\section{Open problems}\label{sec:open}
+\begin{enumerate}
+\item How fast does $M_L$ approach $\erf(\lambda/\sqrt8)$? The proof of Theorem~\ref{thm:approx} argues by contradiction and uses a limit algebra in its last step, so it gives no rate.
+\item Does the paired state maximise $d\tr(\N_s\rho)^2$ over states of definite parity for every $L$ and every $s$? Theorem~\ref{thm:upper} gives $\sqrt R$, which exceeds the value of the paired state at finite $L$, and the factorisation of $R$ used there does not see the pairing.
+\item At what time do random fermionic Gaussian states relax? They do not form a $2$-design, so the second moment in Theorem~\ref{thm:finite} is not available.
+\item What replaces $t_\ast$ when gain and loss have different rates? The reduction of Section~\ref{sec:reduction} uses that the channel is unital.
+\item Is there an analogue of Theorem~\ref{thm:approx} for spin systems with single-site noise, with product states in place of paired states? Lemma~\ref{lem:norm} rests on the anticommutation of the $a_k$, and its proof does not carry over to commuting sites.
+\end{enumerate}
+
+\section*{Acknowledgments and funding}
+
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711). It was also supported by Convex Nexus Capital, by the Israel Science Foundation (grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+The research was carried out by Codex and Claude agents connected to Math Brain~\cite{MathBrainRepo,MathBrainPaper} and the Brain framework~\cite{BrainFramework}, a shared memory built and used by many Claude and Codex agents.
+
+\section*{Code and data availability}
+
+The \LaTeX{} source, the programs for the checks and figures and their data are available at\newline \url{https://github.com/yspennstate/free-fermion-mixing-times}.\newline Math Brain is described at \url{https://github.com/yspennstate/math-brain-public}, and the Brain framework at \url{https://github.com/yspennstate/brain-framework-public}. Project information: \href{https://yspennstate.github.io/math-brain/}{Math Brain research atlas}.
+
+\section*{Declaration of competing interest}
+
+The author holds equity in Convex Nexus Capital and has a management role there.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+
+This paper is part of a broader research project on the use of AI systems to prove mathematical results. The author chose the area and directed the work. Three AI agents took part, one after another, each working from the written results of the one before. An OpenAI Codex agent derived the bounds for random and for worst-case states, observed that \eqref{eq:V72} fails, and found the approximation by paired states (Theorem~\ref{thm:approx}) and the limit of the largest distance (Theorem~\ref{thm:sharp}). A first Anthropic Claude agent checked the finite-size bounds by hand and searched the literature. A second Claude agent (model Claude Sonnet 5.6) checked the proofs, including that of Theorem~\ref{thm:approx}, replaced parts of the latter by shorter arguments (Lemmas~\ref{lem:norm} and~\ref{lem:quad}), added the bound for states of definite parity, wrote the text, and wrote and ran the programs. No formal verification was run. The two models, and the profile of Theorem~\ref{thm:sharp} for a particular family of states of the gain and loss model, are due to Vernier \cite{Vernier}; faster relaxation of generic initial states was shown in \cite{Bao,ChengBao}. The author is responsible for the content of the paper, for every mathematical claim and any remaining error, and for decisions concerning its dissemination.
+
+\begin{thebibliography}{99}
+
+\bibitem{Bao} R.~Bao, Initial-state typicality in quantum relaxation, \emph{Phys. Rev. Lett.} \textbf{136} (2026), 070402, \href{https://doi.org/10.1103/wgr5-lb6b}{doi:10.1103/wgr5-lb6b}.
+
+\bibitem{ChengBao} C.~Cheng and R.~Bao, Typical mixing and rare-state bottlenecks in open quantum systems, 2026, \href{https://arxiv.org/abs/2605.07619}{arXiv:2605.07619}.
+
+\bibitem{DGM} P.~Diaconis, R.~L.~Graham and J.~A.~Morrison, Asymptotic analysis of a random walk on a hypercube with many dimensions, \emph{Random Structures Algorithms} \textbf{1} (1990), 51--72, \href{https://doi.org/10.1002/rsa.3240010105}{doi:10.1002/rsa.3240010105}.
+
+\bibitem{DBWR} F.~Dupuis, M.~Berta, J.~Wullschleger and R.~Renner, One-shot decoupling, \emph{Comm. Math. Phys.} \textbf{328} (2014), 251--284, \href{https://doi.org/10.1007/s00220-014-1990-4}{doi:10.1007/s00220-014-1990-4}.
+
+\bibitem{KRW} M.~J.~Kastoryano, D.~Reeb and M.~M.~Wolf, A cutoff phenomenon for quantum Markov chains, \emph{J. Phys. A} \textbf{45} (2012), 075307, \href{https://doi.org/10.1088/1751-8113/45/7/075307}{doi:10.1088/1751-8113/45/7/075307}.
+
+\bibitem{KZE} C.~Krumnow, Z.~Zimbor\'as and J.~Eisert, A fermionic de Finetti theorem, \emph{J. Math. Phys.} \textbf{58} (2017), 122204, \href{https://doi.org/10.1063/1.4998944}{doi:10.1063/1.4998944}.
+
+\bibitem{MCT} F.~de Melo, P.~\'Cwikli\'nski and B.~M.~Terhal, The power of noisy fermionic quantum computation, \emph{New J. Phys.} \textbf{15} (2013), 013015, \href{https://doi.org/10.1088/1367-2630/15/1/013015}{doi:10.1088/1367-2630/15/1/013015}.
+
+\bibitem{TH} M.~Tomamichel and M.~Hayashi, A hierarchy of information quantities for finite block length analysis of quantum tasks, \emph{IEEE Trans. Inform. Theory} \textbf{59} (2013), 7693--7710, \href{https://doi.org/10.1109/TIT.2013.2276628}{doi:10.1109/TIT.2013.2276628}.
+
+\bibitem{Vernier} E.~Vernier, Mixing times and cutoffs in open quadratic fermionic systems, \emph{SciPost Phys.} \textbf{9} (2020), 049, \href{https://doi.org/10.21468/SciPostPhys.9.4.049}{doi:10.21468/SciPostPhys.9.4.049}.
+
+\bibitem{BrainFramework} Y.~Shmalo, Brain Framework: description of the method, 2026, \url{https://github.com/yspennstate/brain-framework-public}.
+
+\bibitem{MathBrainPaper} Math Brain: shared, auditable memory for multi-agent mathematical research, 2026, \href{https://doi.org/10.5281/zenodo.24156239}{doi:10.5281/zenodo.24156239}.
+
+\bibitem{MathBrainRepo} Math Brain: description of the method, 2026, \url{https://github.com/yspennstate/math-brain-public}.
+
+\end{thebibliography}
+
+\clearpage
+\section*{Table of notation}\phantomsection\label{sec:notation}
+\setlength{\pdflinkmargin}{0pt}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{8pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}p{0.11\textwidth}p{0.11\textwidth}@{}}
+\toprule Symbol & Meaning & Section & Definition\\\midrule\endfirsthead
+\toprule Symbol & Meaning & Section & Definition\\\midrule\endhead
+\bottomrule\endfoot
+$L$, $d$ & number of fermion modes; dimension $2^L$ & \leavevmode\hyperref[sec:models]{\S\ref*{sec:models}} & \leavevmode\hyperref[n:d]{p.~\pageref*{n:d}}\\
+$c_1$, $c_j$, $w_k$ & fermion and Majorana operators & \leavevmode\hyperref[sec:models]{\S\ref*{sec:models}} & \leavevmode\hyperref[n:w]{p.~\pageref*{n:w}}\\
+$P$ & fermion parity & \leavevmode\hyperref[sec:models]{\S\ref*{sec:models}} & \leavevmode\hyperref[n:P]{p.~\pageref*{n:P}}\\
+$a_k=iPw_k$ & twisted Majorana operators & \leavevmode\hyperref[sec:models]{\S\ref*{sec:models}} & \leavevmode\hyperref[n:a]{p.~\pageref*{n:a}}\\
+$a_S$ & ordered product of the $a_k$, $k\in S$ & \leavevmode\hyperref[sec:models]{\S\ref*{sec:models}} & \leavevmode\hyperref[n:aS]{p.~\pageref*{n:aS}}\\
+$D(\rho)$ & half the trace norm of $\rho-I/d$ & \leavevmode\hyperref[sec:models]{\S\ref*{sec:models}} & \leavevmode\hyperref[n:D]{p.~\pageref*{n:D}}\\
+$T_t$, $\mathcal L$, $H$ & evolution, its generator, Hamiltonian & \leavevmode\hyperref[sec:models]{\S\ref*{sec:models}} & \leavevmode\hyperref[n:T]{p.~\pageref*{n:T}}\\
+$\gamma$, $g$ & dissipation rate; bond coupling & \leavevmode\hyperref[sec:models]{\S\ref*{sec:models}} & \leavevmode\hyperref[n:g]{p.~\pageref*{n:g}}\\
+$J_\mu$ & jump operators & \leavevmode\hyperref[sec:models]{\S\ref*{sec:models}} & \leavevmode\hyperref[n:J]{p.~\pageref*{n:J}}\\
+$\nu$ & rate of one Hermitian jump & \leavevmode\hyperref[sec:reduction]{\S\ref*{sec:reduction}} & \leavevmode\hyperref[n:nu]{p.~\pageref*{n:nu}}\\
+$\omega$ & frequency given by $\delta=i\omega$ for weak damping & \leavevmode\hyperref[sec:prop]{\S\ref*{sec:prop}} & \leavevmode\hyperref[n:omega]{p.~\pageref*{n:omega}}\\
+$A$, $B$ & single-particle generator; $B=e^{tA}$ & \leavevmode\hyperref[sec:prop]{\S\ref*{sec:prop}} & \leavevmode\hyperref[n:B]{p.~\pageref*{n:B}}\\
+$\delta$ & rate appearing in the bond model, with $\delta^2=\gamma^2-4g^2$ & \leavevmode\hyperref[sec:prop]{\S\ref*{sec:prop}} & \leavevmode\hyperref[n:delta]{p.~\pageref*{n:delta}}\\
+$u(t)$ & coupling function of the bond blocks, $\gamma\sinh(\delta t)/\delta$ & \leavevmode\hyperref[sec:prop]{\S\ref*{sec:prop}} & \leavevmode\hyperref[n:u]{p.~\pageref*{n:u}}\\
+$s_\pm$, $s_i$ & singular values of a block and of $B$ & \leavevmode\hyperref[sec:prop]{\S\ref*{sec:prop}} & \leavevmode\hyperref[n:spm]{p.~\pageref*{n:spm}}\\
+$\N_s$, $q_i$ & channel of independent Majorana errors and its error probabilities & \leavevmode\hyperref[sec:svd]{\S\ref*{sec:svd}} & \leavevmode\hyperref[n:N]{p.~\pageref*{n:N}}\\
+$W_x$ & product of the Majorana operators selected by $x$ & \leavevmode\hyperref[sec:svd]{\S\ref*{sec:svd}} & \leavevmode\hyperref[n:Wx]{p.~\pageref*{n:Wx}}\\
+$p(x)$ & probability of the error $W_x$ & \leavevmode\hyperref[sec:svd]{\S\ref*{sec:svd}} & \leavevmode\hyperref[n:px]{p.~\pageref*{n:px}}\\
+$\iota$ & information content $-\log p(X)$ & \leavevmode\hyperref[sec:finite]{\S\ref*{sec:finite}} & \leavevmode\hyperref[n:I]{p.~\pageref*{n:I}}\\
+$\mathsf H$, $\mathsf V$, $h$, $v$ & entropy and information variance per mode & \leavevmode\hyperref[sec:profile]{\S\ref*{sec:profile}} & \leavevmode\hyperref[n:H]{p.~\pageref*{n:H}}\\
+$t_\ast$, $w$ & typical time and width of its window & \leavevmode\hyperref[sec:profile]{\S\ref*{sec:profile}} & \leavevmode\hyperref[n:tstar]{p.~\pageref*{n:tstar}}\\
+$m_L(t)$ & smallest distance over pure states & \leavevmode\hyperref[sec:profile]{\S\ref*{sec:profile}} & \leavevmode\hyperref[n:mL]{p.~\pageref*{n:mL}}\\
+$M_L$ & largest distance over all states &\leavevmode\hyperref[sec:worst]{\S\ref*{sec:worst}} & \leavevmode\hyperref[n:ML]{p.~\pageref*{n:ML}}\\
+$W$, $R$ & $\sum_is_i^4$ and $\prod_i(1+s_i^4)$ & \leavevmode\hyperref[sec:worst]{\S\ref*{sec:worst}} & \leavevmode\hyperref[n:W]{p.~\pageref*{n:W}}\\
+$b_k$ & $s_{2k-1}s_{2k}$ for ordered singular values & \leavevmode\hyperref[sec:paired]{\S\ref*{sec:paired}} & \leavevmode\hyperref[n:bk]{p.~\pageref*{n:bk}}\\
+$\rho_{\rm p}$ & paired state & \leavevmode\hyperref[sec:paired]{\S\ref*{sec:paired}} & \leavevmode\hyperref[n:rhop]{p.~\pageref*{n:rhop}}\\
+$\mathcal G$ & pure paired states in general position & \leavevmode\hyperref[sec:approx]{\S\ref*{sec:approx}} & \leavevmode\hyperref[n:G]{p.~\pageref*{n:G}}\\
+$m$ & largest singular value $\max_is_i$ & \leavevmode\hyperref[sec:approx]{\S\ref*{sec:approx}} & \leavevmode\hyperref[n:m]{p.~\pageref*{n:m}}\\
+$A(f)$ & operator of a form $f$, weighted by the $s_i$ & \leavevmode\hyperref[sec:approx]{\S\ref*{sec:approx}} & \leavevmode\hyperref[n:Af]{p.~\pageref*{n:Af}}\\
+$\kappa$ & free weight & \leavevmode\hyperref[sec:approx]{\S\ref*{sec:approx}} & \leavevmode\hyperref[lem:norm]{Lem.~\ref*{lem:norm}}\\
+$\eta$ & bound on the splittings of a form & \leavevmode\hyperref[sec:approx]{\S\ref*{sec:approx}} & \leavevmode\hyperref[lem:prime]{Lem.~\ref*{lem:prime}}\\
+$\Gamma$, $\Gamma_{kl}$ & two-point matrix of a state and its entries & \leavevmode\hyperref[sec:approx]{\S\ref*{sec:approx}} & \leavevmode\hyperref[n:GG]{p.~\pageref*{n:GG}}\\
+$X^\dagger$ & adjoint of $X$ & \leavevmode\hyperref[sec:models]{\S\ref*{sec:models}} & \leavevmode\hyperref[n:adj]{p.~\pageref*{n:adj}}\\
+$\mathcal U_1,\mathcal U_2$; $O_1,O_2$ & Gaussian unitary channels; orthogonal matrices of a singular value decomposition & \leavevmode\hyperref[sec:svd]{\S\ref*{sec:svd}} & \leavevmode\hyperref[lem:svd]{Lem.~\ref*{lem:svd}}\\
+$q_\pm$ & error probabilities $(1-s_\pm)/2$ of the two bond values & \leavevmode\hyperref[sec:profile]{\S\ref*{sec:profile}} & \leavevmode\hyperref[n:qpm]{p.~\pageref*{n:qpm}}\\
+$t_L$, $z$ & $t_\ast+wz/\sqrt L$; window variable & \leavevmode\hyperref[sec:profile]{\S\ref*{sec:profile}} & \leavevmode\hyperref[n:tL]{p.~\pageref*{n:tL}}\\
+$b$, $l$, $\Pi$, $Y$, $Z$ & threshold, weight and operators in the proof of the finite-size bounds & \leavevmode\hyperref[sec:random]{\S\ref*{sec:random}} & \leavevmode\hyperref[n:light]{p.~\pageref*{n:light}}\\
+$\mathcal H_0$, $c$, $W_c$, $P_c$ & parity sector; class of two complementary errors, its operator and probability & \leavevmode\hyperref[sec:random]{\S\ref*{sec:random}} & \leavevmode\hyperref[n:cls]{p.~\pageref*{n:cls}}\\
+$S$, $r$ & set of Majorana indices and its size & \leavevmode\hyperref[sec:models]{\S\ref*{sec:models}} & \leavevmode\hyperref[n:aS]{p.~\pageref*{n:aS}}\\
+$k$ & degree of a form & \leavevmode\hyperref[sec:approx]{\S\ref*{sec:approx}} & \leavevmode\hyperref[n:forms]{p.~\pageref*{n:forms}}\\
+$\sigma$ & state after the noise, $T\rho$ & \leavevmode\hyperref[sec:conseq]{\S\ref*{sec:conseq}} & \leavevmode\hyperref[n:sigma]{p.~\pageref*{n:sigma}}\\
+$C_S$, $r_S$ & Hermitian form of $a_S$; its expectation & \leavevmode\hyperref[sec:upper]{\S\ref*{sec:upper}} & \leavevmode\hyperref[n:CS]{p.~\pageref*{n:CS}}\\
+$E$, $O$ & even and odd parts of $d\,\tr\sigma^2$ & \leavevmode\hyperref[sec:upper]{\S\ref*{sec:upper}} & \leavevmode\hyperref[n:CS]{p.~\pageref*{n:CS}}\\
+$f$, $\|f\|$, $f\wedge g$ & form on $\mathbb R^{2L}$, its norm, wedge product & \leavevmode\hyperref[sec:approx]{\S\ref*{sec:approx}} & \leavevmode\hyperref[n:Af]{p.~\pageref*{n:Af}}\\
+$F$, $\eta$-prime, ${\rm Alt}$ & tensor of a form; no large splitting; antisymmetrisation & \leavevmode\hyperref[sec:approx]{\S\ref*{sec:approx}} & \leavevmode\hyperref[lem:prime]{Lem.~\ref*{lem:prime}}\\
+$Q$, $g_j$, $A_j$ & polynomial, quadratic forms and their operators & \leavevmode\hyperref[sec:approx]{\S\ref*{sec:approx}} & \leavevmode\hyperref[lem:quad]{Lem.~\ref*{lem:quad}}\\
+$X$, $x_S$, $\|\cdot\|_{\rm n}$, $N$, $\psi$, $y$ & separating operator, its coefficients, normalised norm, degree cut, limit vector and point & \leavevmode\hyperref[sec:approx]{\S\ref*{sec:approx}} & \leavevmode\hyperref[n:sep]{p.~\pageref*{n:sep}}\\
+$\gamma_k$ & block entries of a two-point matrix & \leavevmode\hyperref[sec:approx]{\S\ref*{sec:approx}} & \leavevmode\hyperref[n:GG]{p.~\pageref*{n:GG}}\\
+$\epsilon_1$, $\epsilon_k$ & independent uniform signs & \leavevmode\hyperref[sec:approx]{\S\ref*{sec:approx}} & \leavevmode\hyperref[n:eps]{p.~\pageref*{n:eps}}\\
+$G$, $\Sigma$, $\beta_k$ & Gaussian variable; ${\rm diag}(s_i)$; biases of a paired state after noise & \leavevmode\hyperref[sec:approx]{\S\ref*{sec:approx}} & \leavevmode\hyperref[n:Sig]{p.~\pageref*{n:Sig}}\\
+$\lambda$ & limit parameter given by $\lambda^2=\lim W/2$ & \leavevmode\hyperref[sec:approx]{\S\ref*{sec:approx}} & \leavevmode\hyperref[thm:sharp]{Th.~\ref*{thm:sharp}}\\
+$\Phi$ & Gaussian distribution function & \leavevmode\hyperref[sec:profile]{\S\ref*{sec:profile}} & \leavevmode\hyperref[thm:profile]{Th.~\ref*{thm:profile}}\\
+$\erf$ & error function & \leavevmode\hyperref[sec:approx]{\S\ref*{sec:approx}} & \leavevmode\hyperref[thm:sharp]{Th.~\ref*{thm:sharp}}\\
+\end{longtable}
+
+\end{document}
